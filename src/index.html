@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/main.css">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script type="module" src="./scripts/game.ts"></script>
+  <script type="module" src="./scripts/ui.ts"></script>
+</head>
+
+<body>
+  <div id="root-window">
+    <div id="render-target"></div>
+    <div id="loading" class="text-overlay">
+      <div>
+        <div id="loading-text">LOADING...</div>
+        <div id="progress-container">
+          <div id="progress-bar"></div>
+        </div>
+        <div id="progress-label">0%</div>
+      </div>
+    </div>
+    <div id="paused-text" class="text-overlay" style="visibility: hidden;">
+      <div>
+        PAUSED
+      </div>
+    </div>
+    <div id="ui">
+      <!-- Top Bar -->
+      <div id="title-bar">
+        <div class="title-bar-left-items title-bar-items">
+          $1000
+        </div>
+        <div class="title-bar-center-items title-bar-items">
+          <span id="city-name">My City</span>
+          <span>&nbsp;-&nbsp;</span>
+          <span id="sim-time">1/1/2023</span>
+        </div>
+        <div class="title-bar-right-items title-bar-items">
+          <img id="population-icon" src="/icons/person.png">
+          <span id="population-counter">0</span>
+        </div>
+      </div>
+
+      <!-- Bottom Toolbar -->
+      <div id="bottom-bar">
+        <!-- Left Panel: Tool Categories -->
+        <div id="tool-categories">
+          <div class="tool-group">
+            <div class="tool-group-label">Tools</div>
+            <div class="tool-group-buttons">
+              <button id='button-select' class="ui-button selected" data-type="select"
+                onclick="ui.onToolSelected(event)" title="Select">
+                <img class="toolbar-icon" src="/icons/select-color.png">
+              </button>
+              <button id='button-bulldoze' class="ui-button" data-type="bulldoze"
+                onclick="ui.onToolSelected(event)" title="Bulldoze">
+                <img class="toolbar-icon" src="/icons/bulldozer-color.png">
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Buildings</div>
+            <div class="tool-group-buttons">
+              <button id='button-residential' class="ui-button" data-type="residential"
+                onclick="ui.openBuildingPicker('residential')" title="Residential Buildings">
+                <img class="toolbar-icon" src="/icons/house-color.png">
+              </button>
+              <button id='button-commercial' class="ui-button" data-type="commercial"
+                onclick="ui.openBuildingPicker('commercial')" title="Commercial Buildings">
+                <img class="toolbar-icon" src="/icons/store-color.png">
+              </button>
+              <button id='button-industrial' class="ui-button" data-type="industrial"
+                onclick="ui.openBuildingPicker('industrial')" title="Industrial Buildings">
+                <img class="toolbar-icon" src="/icons/factory-color.png">
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Roads</div>
+            <div class="tool-group-buttons">
+              <button id='button-road' class="ui-button" data-type="road"
+                onclick="ui.onToolSelected(event)" title="Road">
+                <img class="toolbar-icon" src="/icons/road-color.png">
+              </button>
+              <button id='button-main-road' class="ui-button" data-type="main-road"
+                onclick="ui.onToolSelected(event)" title="Main Road">
+                <span class="toolbar-text">M</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Power</div>
+            <div class="tool-group-buttons">
+              <button id='button-power-plant' class="ui-button" data-type="power-plant"
+                onclick="ui.onToolSelected(event)" title="Power Plant">
+                <img class="toolbar-icon" src="/icons/power-color.png">
+              </button>
+              <button id='button-power-line' class="ui-button" data-type="power-line"
+                onclick="ui.onToolSelected(event)" title="Power Line">
+                <img class="toolbar-icon" src="/icons/power-line-color.png">
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Services</div>
+            <div class="tool-group-buttons">
+              <button id='button-hospital' class="ui-button" data-type="hospital"
+                onclick="ui.onToolSelected(event)" title="Hospital">
+                <span class="toolbar-text">H</span>
+              </button>
+              <button id='button-fire-station' class="ui-button" data-type="fire-station"
+                onclick="ui.onToolSelected(event)" title="Fire Station">
+                <span class="toolbar-text">F</span>
+              </button>
+              <button id='button-police-station' class="ui-button" data-type="police-station"
+                onclick="ui.onToolSelected(event)" title="Police Station">
+                <span class="toolbar-text">P</span>
+              </button>
+              <button id='button-school' class="ui-button" data-type="school"
+                onclick="ui.onToolSelected(event)" title="School">
+                <span class="toolbar-text">S</span>
+              </button>
+              <button id='button-train-station' class="ui-button" data-type="train-station"
+                onclick="ui.onToolSelected(event)" title="Train Station (2x1)">
+                <span class="toolbar-text">T</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Landmarks</div>
+            <div class="tool-group-buttons">
+              <button id='button-stadium' class="ui-button" data-type="stadium"
+                onclick="ui.onToolSelected(event)" title="Stadium (3x3)">
+                <span class="toolbar-text">ST</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <div class="tool-group-label">Decor</div>
+            <div class="tool-group-buttons">
+              <button id='button-props' class="ui-button"
+                onclick="ui.openBuildingPicker('props')" title="Props & Decorations">
+                <span class="toolbar-text">P</span>
+              </button>
+              <button id='button-nature' class="ui-button"
+                onclick="ui.openBuildingPicker('nature')" title="Trees & Nature">
+                <span class="toolbar-text">N</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Game Controls -->
+        <div id="game-controls">
+          <button id='button-pause' class="ui-button" onclick="ui.togglePause()" title="Pause/Play">
+            <img id='pause-button-icon' class="toolbar-icon" src="/icons/pause-color.png">
+          </button>
+          <button id='button-generate' class="ui-button" onclick="ui.generateCity()" title="Generate New City">
+            <img class="toolbar-icon" src="/icons/refresh-color.svg">
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Panel (right side) -->
+      <div id="info-panel" class="container">
+      </div>
+
+      <!-- Current Tool Indicator -->
+      <div id="current-tool"></div>
+
+      <!-- Instructions (bottom left, above toolbar) -->
+      <div id="instructions">
+        INTERACT - Left Mouse | ROTATE - Right Mouse | MOVE - WASD / Arrows | ZOOM - Scroll
+      </div>
+
+      <div id="version">
+        v0.3.0
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
